@@ -1,0 +1,7 @@
+{
+  "name": "invassist-datos-mercado",
+  "private": true,
+  "type": "module",
+  "description": "Cotizaciones públicas de los principales índices para el panorama de InvAssist",
+  "scripts": { "generar": "node scripts/generar.mjs prev out", "test": "node --test" }
+}
