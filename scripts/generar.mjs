@@ -93,6 +93,12 @@ async function quoteDetails(symbols) {
   return out
 }
 
+// Nombres más cortos: sin "Inc.", "Corporation", "Co., Ltd.", "plc"... (Wikipedia los da completos).
+const LEGAL = /(?:,?\s+(?:Inc\.?|Incorporated|Corporation|Corp\.?|Co\.,?\s*Ltd\.?|Company,?\s*Limited|Co\.?|Ltd\.?|Limited|plc|PLC|S\.A\.|SA|SE|N\.V\.|NV|AG|KGaA|& Co\.? KGaA|S\.p\.A\.|Group plc|The))+$/
+export const cleanName = name => String(name || '').replace(/\s*\(The\)$/, '').replace(LEGAL, '').replace(/,$/, '').trim() || String(name || '')
+// Para cajas pequeñas del mapa: el símbolo vale en EE. UU. o Londres, pero en Tokio es un número.
+const shortName = (name, market) => market === 'jp' ? (name.length <= 12 ? name : name.split(/[\s-]/)[0]) : null
+
 // --- Redondeo para que los archivos pesen poco ------------------------------------------------
 const sig = (value, digits) => value === null || value === undefined || !Number.isFinite(value) ? null : Number(value.toPrecision(digits))
 const fix = (value, digits) => value === null || value === undefined || !Number.isFinite(value) ? null : Number(value.toFixed(digits))
@@ -168,7 +174,9 @@ for (const index of INDICES) {
     const info = details.symbols?.[spec.symbol]
     const marketCap = info?.shares && row.price ? info.shares * row.price : null
     const sector = info?.sector || GICS_TO_YAHOO[spec.wikiSector] || null
-    return compact({ ...row, name: spec.name, marketCap, sector })
+    const name = cleanName(spec.name)
+    const short = shortName(name, index.id)
+    return { ...compact({ ...row, name, marketCap, sector }), ...(short ? { short } : {}) }
   })
   const missing = rows.filter(row => row.price === null)
   const ok = missing.length < rows.length * 0.5
