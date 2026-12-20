@@ -35,6 +35,8 @@ jobs:
           if git fetch --depth=1 origin datos; then git --work-tree=prev checkout FETCH_HEAD -- . && git reset -q; fi
           ls -la prev prev/acciones 2>/dev/null || true
       - run: node scripts/generar.mjs prev out
+      - name: Fear & Greed
+        run: node scripts/sentimiento.mjs prev out || cp prev/sentimiento.json out/ || true
       - name: Publicar en la rama datos
         run: |
           cd out
