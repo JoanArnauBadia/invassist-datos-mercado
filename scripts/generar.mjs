@@ -5,7 +5,7 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { STOCK_INDICES, STOCK_MARKETS, latestSession, moverRow } from '../lib/market-overview.js'
-import { INDICES, loadConstituents } from './composicion.mjs'
+import { INDICES, loadConstituents, marketDue } from './composicion.mjs'
 
 const [prevDir = 'prev', outDir = 'out'] = process.argv.slice(2)
 const HOURS = 3600 * 1000
@@ -143,9 +143,16 @@ for (const index of INDICES) {
   await wait(400)
 }
 
-// 2. Precios: cada símbolo se pide una sola vez aunque esté en varios índices.
+// Precios: cada símbolo se pide una sola vez aunque esté en varios índices.
+// 2. Solo los mercados abiertos (o con datos de hace más de una hora).
+const due = new Set()
+for (const index of INDICES) {
+  const last = await readJson(join(prevDir, 'acciones', `${index.id}.json`), null)
+  if (composition[index.id] && marketDue(index, now, last?.asOf)) due.add(index.id)
+}
+log(`mercados a actualizar: ${[...due].join(', ') || 'ninguno'}`)
 const unique = new Map()
-for (const entry of Object.values(composition)) for (const spec of entry.symbols) if (!unique.has(spec.symbol)) unique.set(spec.symbol, { symbol: spec.symbol, name: spec.name })
+for (const [id, entry] of Object.entries(composition)) if (due.has(id)) for (const spec of entry.symbols) if (!unique.has(spec.symbol)) unique.set(spec.symbol, { symbol: spec.symbol, name: spec.name })
 const started = Date.now()
 const priced = new Map((await sparkRows([...unique.values()])).map(row => [row.symbol, row]))
 const indices = (await sparkRows(STOCK_INDICES)).filter(row => row.price !== null).map(compact)
@@ -154,7 +161,7 @@ log(`precios: ${[...priced.values()].filter(row => row.price !== null).length}/$
 // 3. Capitalización y sector (una vez al día; entre medias se escala por el precio).
 let details = prevDetails
 const missingDetails = [...unique.keys()].filter(symbol => !prevDetails.symbols?.[symbol])
-if (!prevDetails.at || now - Date.parse(prevDetails.at) > 20 * HOURS || missingDetails.length > 20) {
+if (unique.size && (!prevDetails.at || now - Date.parse(prevDetails.at) > 20 * HOURS || missingDetails.length > 20)) {
   const fresh = await quoteDetails([...unique.keys()])
   log(`capitalización: ${fresh.size}/${unique.size}`)
   if (fresh.size > unique.size * 0.5) {
@@ -169,6 +176,13 @@ await mkdir(join(outDir, 'acciones'), { recursive: true })
 for (const index of INDICES) {
   const entry = composition[index.id]
   if (!entry) { status.mercados[index.id] = { ok: false }; continue }
+  if (!due.has(index.id)) {
+    try {
+      await copyFile(join(prevDir, 'acciones', `${index.id}.json`), join(outDir, 'acciones', `${index.id}.json`))
+      status.mercados[index.id] = { ok: true, sinCambios: 'bolsa cerrada; se mantiene el último archivo' }
+    } catch { status.mercados[index.id] = { ok: false } }
+    continue
+  }
   const rows = entry.symbols.map(spec => {
     const row = priced.get(spec.symbol) || { ...spec, price: null }
     const info = details.symbols?.[spec.symbol]

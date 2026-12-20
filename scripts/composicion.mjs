@@ -2,15 +2,17 @@
 // Si la tabla cambia de forma o da un número de valores raro, se usa la última
 // composición buena (o la lista fija de la app, para IBEX 35 y Euro Stoxx 50).
 
+// hours: minutos UTC en que la bolsa puede estar abierta (con margen y cubriendo el cambio de hora).
+// Europa 6:45-16:45, EE. UU. 13:15-21:15, Tokio 0:00-6:45.
 export const INDICES = [
-  { id: 'es', label: 'España', universe: 'IBEX 35', currency: 'EUR', page: 'IBEX_35', min: 33, max: 37, suffix: '.MC' },
-  { id: 'eu', label: 'Zona euro', universe: 'Euro Stoxx 50', currency: 'EUR', page: 'EURO_STOXX_50', min: 48, max: 52 },
-  { id: 'de', label: 'Alemania', universe: 'DAX 40', currency: 'EUR', page: 'DAX', min: 38, max: 42, suffix: '.DE' },
-  { id: 'fr', label: 'Francia', universe: 'CAC 40', currency: 'EUR', page: 'CAC_40', min: 38, max: 42, suffix: '.PA' },
-  { id: 'uk', label: 'Reino Unido', universe: 'FTSE 100', currency: 'GBp', page: 'FTSE_100_Index', min: 97, max: 103, suffix: '.L' },
-  { id: 'us', label: 'EE. UU.', universe: 'S&P 500', currency: 'USD', page: 'List_of_S&P_500_companies', min: 495, max: 510, suffix: '' },
-  { id: 'ndx', label: 'Nasdaq 100', universe: 'Nasdaq 100', currency: 'USD', page: 'List_of_NASDAQ-100_companies', pages: ['List_of_NASDAQ-100_companies', 'List_of_Nasdaq-100_companies', 'Nasdaq-100'], min: 98, max: 104, suffix: '' },
-  { id: 'jp', label: 'Japón', universe: 'Nikkei 225', currency: 'JPY', page: 'Nikkei_225', min: 220, max: 230, suffix: '.T', nikkei: true },
+  { id: 'es', hours: [405, 1005], label: 'España', universe: 'IBEX 35', currency: 'EUR', page: 'IBEX_35', min: 33, max: 37, suffix: '.MC' },
+  { id: 'eu', hours: [405, 1005], label: 'Zona euro', universe: 'Euro Stoxx 50', currency: 'EUR', page: 'EURO_STOXX_50', min: 48, max: 52 },
+  { id: 'de', hours: [405, 1005], label: 'Alemania', universe: 'DAX 40', currency: 'EUR', page: 'DAX', min: 38, max: 42, suffix: '.DE' },
+  { id: 'fr', hours: [405, 1005], label: 'Francia', universe: 'CAC 40', currency: 'EUR', page: 'CAC_40', min: 38, max: 42, suffix: '.PA' },
+  { id: 'uk', hours: [405, 1005], label: 'Reino Unido', universe: 'FTSE 100', currency: 'GBp', page: 'FTSE_100_Index', min: 97, max: 103, suffix: '.L' },
+  { id: 'us', hours: [795, 1275], label: 'EE. UU.', universe: 'S&P 500', currency: 'USD', page: 'List_of_S&P_500_companies', min: 495, max: 510, suffix: '' },
+  { id: 'ndx', hours: [795, 1275], label: 'Nasdaq 100', universe: 'Nasdaq 100', currency: 'USD', page: 'List_of_NASDAQ-100_companies', pages: ['List_of_NASDAQ-100_companies', 'List_of_Nasdaq-100_companies', 'Nasdaq-100'], min: 98, max: 104, suffix: '' },
+  { id: 'jp', hours: [0, 405], label: 'Japón', universe: 'Nikkei 225', currency: 'JPY', page: 'Nikkei_225', min: 220, max: 230, suffix: '.T', nikkei: true },
 ]
 
 const UA = 'InvAssistDatos/1.0 (https://github.com/JoanArnauBadia/invassist-datos-mercado)'
@@ -133,4 +135,14 @@ export async function loadConstituents(index, fetcher = fetch) {
     } catch {}
   }
   throw new Error(`${found} valores en Wikipedia (se esperaban ${index.min}-${index.max})`)
+}
+
+// Un mercado se actualiza si su bolsa puede estar abierta, o si su último archivo tiene más
+// de una hora (así queda el cierre y no se pide a Yahoo cada 15 minutos lo que no cambia).
+export function marketDue(index, now = new Date(), lastAsOf = null) {
+  const day = now.getUTCDay()
+  const minute = now.getUTCHours() * 60 + now.getUTCMinutes()
+  const open = day >= 1 && day <= 5 && index.hours && minute >= index.hours[0] && minute <= index.hours[1]
+  const age = now - Date.parse(lastAsOf)
+  return Boolean(open || !lastAsOf || !Number.isFinite(age) || age >= 55 * 60 * 1000)
 }

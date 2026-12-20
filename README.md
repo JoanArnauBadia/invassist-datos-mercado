@@ -1,6 +1,6 @@
 # invassist-datos-mercado
 
-Genera, cada hora con la bolsa abierta, las cotizaciones de los principales índices
+Genera, cada 15 minutos con la bolsa abierta, las cotizaciones de los principales índices
 (IBEX 35, Euro Stoxx 50, DAX 40, CAC 40, FTSE 100, S&P 500, Nasdaq 100 y Nikkei 225)
 para el panorama de bolsa de InvAssist. La app lee los archivos directamente desde el
 navegador, sin pasar por Vercel.

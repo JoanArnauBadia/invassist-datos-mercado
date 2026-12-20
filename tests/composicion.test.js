@@ -40,3 +40,17 @@ test('lee las listas del Nikkei 225 por sector', () => {
     { symbol: '7203.T', name: 'Toyota Motor', wikiSector: 'Automobiles' },
   ])
 })
+
+test('solo se actualizan los mercados abiertos o con datos de hace más de una hora', async () => {
+  const { marketDue } = await import('../scripts/composicion.mjs')
+  const at = iso => new Date(iso)
+  const recent = '2026-12-21T09:52:00Z'
+  assert.equal(marketDue(byId('es'), at('2026-12-21T10:07:00Z'), recent), true) // lunes, Madrid abierta
+  assert.equal(marketDue(byId('us'), at('2026-12-21T10:07:00Z'), recent), false) // Nueva York cerrada, archivo reciente
+  assert.equal(marketDue(byId('us'), at('2026-12-21T10:07:00Z'), '2026-12-21T08:52:00Z'), true) // archivo de hace más de una hora
+  assert.equal(marketDue(byId('us'), at('2026-12-21T15:07:00Z'), '2026-12-21T14:52:00Z'), true)
+  assert.equal(marketDue(byId('jp'), at('2026-12-21T03:07:00Z'), '2026-12-21T02:52:00Z'), true)
+  assert.equal(marketDue(byId('jp'), at('2026-12-21T12:07:00Z'), '2026-12-21T11:52:00Z'), false)
+  assert.equal(marketDue(byId('es'), at('2026-12-19T10:07:00Z'), '2026-12-19T09:52:00Z'), false) // sábado
+  assert.equal(marketDue(byId('es'), at('2026-12-21T10:07:00Z'), null), true)
+})

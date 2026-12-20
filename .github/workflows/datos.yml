@@ -1,11 +1,12 @@
 name: Datos de mercado
 
-# Cada hora de lunes a viernes, de 00:17 a 21:17 UTC (cubre Tokio, Europa y EE. UU.),
-# y una vez el sábado para dejar el cierre del viernes. El minuto 17 evita la hora en punto,
-# cuando GitHub retrasa más las tareas programadas.
+# Cada 15 minutos de lunes a viernes, de 00:07 a 21:52 UTC (Tokio, Europa y EE. UU.), y una vez
+# el sábado para dejar el cierre del viernes. Cada ejecución solo pide a Yahoo los mercados con
+# la bolsa abierta; los cerrados se refrescan como mucho una vez por hora. Los minutos 7, 22, 37
+# y 52 evitan las horas en punto, cuando GitHub retrasa más las tareas programadas.
 on:
   schedule:
-    - cron: '17 0-21 * * 1-5'
+    - cron: '7,22,37,52 0-21 * * 1-5'
     - cron: '17 9 * * 6'
   workflow_dispatch:
   push:
