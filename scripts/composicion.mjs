@@ -9,7 +9,7 @@ export const INDICES = [
   { id: 'fr', label: 'Francia', universe: 'CAC 40', currency: 'EUR', page: 'CAC_40', min: 38, max: 42, suffix: '.PA' },
   { id: 'uk', label: 'Reino Unido', universe: 'FTSE 100', currency: 'GBp', page: 'FTSE_100_Index', min: 97, max: 103, suffix: '.L' },
   { id: 'us', label: 'EE. UU.', universe: 'S&P 500', currency: 'USD', page: 'List_of_S&P_500_companies', min: 495, max: 510, suffix: '' },
-  { id: 'ndx', label: 'Nasdaq 100', universe: 'Nasdaq 100', currency: 'USD', page: 'Nasdaq-100', min: 98, max: 104, suffix: '' },
+  { id: 'ndx', label: 'Nasdaq 100', universe: 'Nasdaq 100', currency: 'USD', page: 'List_of_NASDAQ-100_companies', pages: ['List_of_NASDAQ-100_companies', 'List_of_Nasdaq-100_companies', 'Nasdaq-100'], min: 98, max: 104, suffix: '' },
   { id: 'jp', label: 'Japón', universe: 'Nikkei 225', currency: 'JPY', page: 'Nikkei_225', min: 220, max: 230, suffix: '.T', nikkei: true },
 ]
 
@@ -121,9 +121,16 @@ export function nikkeiFromList(html) {
   return list
 }
 
+// Prueba cada página posible (Wikipedia a veces mueve la lista a otra página).
 export async function loadConstituents(index, fetcher = fetch) {
-  const html = await wikiHtml(index.page, fetcher)
-  const list = index.nikkei ? nikkeiFromList(html) : constituentsFromTables(html, index)
-  if (!list || list.length < index.min || list.length > index.max) throw new Error(`${index.universe}: ${list?.length ?? 0} valores en Wikipedia (se esperaban ${index.min}-${index.max})`)
-  return list
+  let found = 0
+  for (const page of index.pages || [index.page]) {
+    try {
+      const html = await wikiHtml(page, fetcher)
+      const list = index.nikkei ? nikkeiFromList(html) : constituentsFromTables(html, index)
+      if (list && list.length >= index.min && list.length <= index.max) return list
+      found = Math.max(found, list?.length ?? 0)
+    } catch {}
+  }
+  throw new Error(`${found} valores en Wikipedia (se esperaban ${index.min}-${index.max})`)
 }

@@ -96,6 +96,8 @@ async function quoteDetails(symbols) {
 // --- Redondeo para que los archivos pesen poco ------------------------------------------------
 const sig = (value, digits) => value === null || value === undefined || !Number.isFinite(value) ? null : Number(value.toPrecision(digits))
 const fix = (value, digits) => value === null || value === undefined || !Number.isFinite(value) ? null : Number(value.toFixed(digits))
+// Unos 32 puntos bastan para la minigráfica (siempre con el último).
+const thin = list => list.length <= 34 ? list : list.filter((_, index) => index % 2 === (list.length - 1) % 2)
 function compact(row) {
   const out = { symbol: row.symbol, name: row.name, currency: row.currency, price: sig(row.price, 6) }
   if (row.price === null || row.price === undefined) return { ...out, price: null }
@@ -103,7 +105,7 @@ function compact(row) {
     date: row.date,
     ret1d: fix(row.ret1d, 5), ret1w: fix(row.ret1w, 5), ret1m: fix(row.ret1m, 5), retYtd: fix(row.retYtd, 5), ret1y: fix(row.ret1y, 5),
     vol1y: fix(row.vol1y, 4), fromHigh: fix(row.fromHigh, 5), high52: sig(row.high52, 6), low52: sig(row.low52, 6),
-    spark: (row.spark || []).map(value => sig(value, 4)),
+    spark: thin(row.spark || []).map(value => sig(value, 4)),
   })
   if (row.marketCap) out.marketCap = Math.round(row.marketCap)
   if (row.sector) out.sector = row.sector
