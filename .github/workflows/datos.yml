@@ -4,6 +4,7 @@ name: Datos de mercado
 # el sábado para dejar el cierre del viernes. Cada ejecución solo pide a Yahoo los mercados con
 # la bolsa abierta; los cerrados se refrescan como mucho una vez por hora. Los minutos 7, 22, 37
 # y 52 evitan las horas en punto, cuando GitHub retrasa más las tareas programadas.
+# Si GitHub deja de lanzarla, basta con lanzarla a mano en Actions › Datos de mercado › Run workflow.
 on:
   schedule:
     - cron: '7,22,37,52 0-21 * * 1-5'
