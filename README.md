@@ -9,6 +9,8 @@ navegador, sin pasar por Vercel.
   con la última buena si falla.
 - `scripts/generar.mjs`: precios de Yahoo (spark, 20 valores por petición) y capitalización
   (v7/quote, una vez al día). Escribe los archivos en la rama `datos`.
+- `scripts/bucle.sh`: repite la generación y la publicación cada 15 minutos durante unas cinco
+  horas, porque GitHub se salta muchas tareas programadas.
 - `lib/market-overview.js`: copia del mismo archivo de la app (cálculo de variaciones).
   Si cambia `moverRow` en la app, copiarlo aquí.
 
