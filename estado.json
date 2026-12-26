@@ -1,0 +1,77 @@
+{
+ "generado": "2026-12-26T01:04:39.757Z",
+ "mercados": {
+  "es": {
+   "ok": true,
+   "valores": 35,
+   "conPrecio": 35,
+   "conCapitalizacion": 35,
+   "composicion": "wikipedia",
+   "composicionFecha": "2026-12-25T05:43:54.845Z"
+  },
+  "eu": {
+   "ok": true,
+   "valores": 50,
+   "conPrecio": 50,
+   "conCapitalizacion": 50,
+   "composicion": "wikipedia",
+   "composicionFecha": "2026-12-25T05:43:54.845Z"
+  },
+  "de": {
+   "ok": true,
+   "valores": 40,
+   "conPrecio": 40,
+   "conCapitalizacion": 40,
+   "composicion": "wikipedia",
+   "composicionFecha": "2026-12-25T05:43:54.845Z"
+  },
+  "fr": {
+   "ok": true,
+   "valores": 40,
+   "conPrecio": 40,
+   "conCapitalizacion": 40,
+   "composicion": "wikipedia",
+   "composicionFecha": "2026-12-25T05:43:54.845Z"
+  },
+  "uk": {
+   "ok": true,
+   "valores": 100,
+   "conPrecio": 100,
+   "conCapitalizacion": 100,
+   "composicion": "wikipedia",
+   "composicionFecha": "2026-12-25T05:43:54.845Z"
+  },
+  "us": {
+   "ok": true,
+   "valores": 503,
+   "conPrecio": 503,
+   "conCapitalizacion": 503,
+   "composicion": "wikipedia",
+   "composicionFecha": "2026-12-25T05:43:54.845Z"
+  },
+  "ndx": {
+   "ok": true,
+   "valores": 101,
+   "conPrecio": 101,
+   "conCapitalizacion": 101,
+   "composicion": "wikipedia",
+   "composicionFecha": "2026-12-25T05:43:54.845Z"
+  },
+  "jp": {
+   "ok": true,
+   "valores": 223,
+   "conPrecio": 223,
+   "conCapitalizacion": 223,
+   "composicion": "wikipedia",
+   "composicionFecha": "2026-12-25T05:43:54.845Z"
+  }
+ },
+ "avisos": [],
+ "yahoo": {
+  "sparkCalls": 50,
+  "sparkRetries": 0,
+  "sparkFailed": 0,
+  "quoteCalls": 0
+ },
+ "segundos": 17
+}
